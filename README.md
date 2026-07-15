@@ -6,7 +6,7 @@ live summary, combinable filters, and a click-to-filter trends chart.
 
 - **Backend:** Django 5.2 + Django REST Framework, PostgreSQL
 - **Frontend:** React 18 + Vite, plain hand-written CSS, hand-rolled SVG chart
-- **Infra:** Docker Compose (db + api + frontend), deployable to Render + Vercel + Supabase
+- **Infra:** Docker Compose (db + api + frontend), deployed on Render + Netlify + Supabase
 
 ---
 
@@ -14,9 +14,9 @@ live summary, combinable filters, and a click-to-filter trends chart.
 
 | Service | URL |
 | --- | --- |
-| Frontend (Vercel) | _fill in after deploy_ |
-| Backend API (Render) | _fill in after deploy_ |
-| Database | Supabase (private) |
+| Frontend (Netlify) | https://plate-bibhash.netlify.app |
+| Backend API (Render) | https://plate-am94.onrender.com |
+| Database | Supabase (Session pooler, private) |
 
 > Note on seed dates: the 50 seed meals are dated across **2026‑07‑04 … 2026‑07‑15**
 > (UTC). If you evaluate the live `/trends/` around then, `?days=7` shows real data
@@ -278,11 +278,14 @@ service on `./backend`. Set in the dashboard: `DATABASE_URL` (Supabase),
 entrypoint runs `migrate` + `seed_meals` on boot. `ALLOWED_HOSTS` is auto-extended
 with Render's hostname.
 
-**Frontend — Vercel:** import `./frontend`, framework Vite, set
-`VITE_API_URL=https://<your-render-app>.onrender.com`.
+**Frontend — Netlify:** import the repo (uses `netlify.toml`), set
+`VITE_API_URL=https://plate-am94.onrender.com` before the first build.
 
-**CORS:** the backend whitelists exact origins only (`CORS_ALLOWED_ORIGINS`),
-never a wildcard.
+**Database — Supabase:** use the **Session pooler** connection string (IPv4,
+port 5432) — the Direct connection is IPv6-only and unreachable from Render.
+
+**CORS:** the backend whitelists exact origins only (`CORS_ALLOWED_ORIGINS` =
+`https://plate-bibhash.netlify.app`), never a wildcard.
 
 ---
 
