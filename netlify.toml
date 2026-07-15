@@ -1,0 +1,12 @@
+# Netlify build config for the React frontend (monorepo: app lives in ./frontend).
+# Set VITE_API_URL in the Netlify UI (Site settings -> Environment variables)
+# to your Render backend URL before the first deploy.
+[build]
+  command = "cd frontend && npm ci && npm run build"
+  publish = "frontend/dist"
+
+# Single-page app fallback so deep links / refreshes serve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

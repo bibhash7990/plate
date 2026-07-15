@@ -1,0 +1,28 @@
+# Render Blueprint for the Plate backend (Docker web service).
+# The Postgres database is Supabase (external), passed in via DATABASE_URL.
+# Deploy: Render Dashboard -> New -> Blueprint -> point at this repo.
+services:
+  - type: web
+    name: plate-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DAILY_GOAL_KCAL
+        value: "2000"
+      # Set these in the Render dashboard (kept out of source control):
+      #   DATABASE_URL          -> Supabase connection string (?sslmode=require)
+      #   CORS_ALLOWED_ORIGINS  -> your Vercel URL, e.g. https://plate.vercel.app
+      #   GROQ_API_KEY          -> optional, enables AI quick-add
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

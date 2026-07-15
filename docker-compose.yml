@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: plate
+      POSTGRES_USER: plate
+      POSTGRES_PASSWORD: plate
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plate -d plate"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: ./backend
+    # `docker compose up` works with zero extra steps: every value needed to
+    # boot has a default right here. .env is optional and only supplies the
+    # GROQ_API_KEY for the AI quick-add bonus.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: dev-insecure-compose-key
+      ALLOWED_HOSTS: localhost,127.0.0.1,web
+      DATABASE_URL: postgres://plate:plate@db:5432/plate
+      DAILY_GOAL_KCAL: "2000"
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - web
+
+volumes:
+  pgdata:
